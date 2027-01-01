@@ -1,7 +1,4 @@
-
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -138,7 +135,6 @@ $('play').onclick=()=>{$('start').style.display='none';if(!scene){try{init()}cat
 })();
 </script>
 </body>
-</html>'''
-path = Path("/mnt/data/GTA_Karabuk_Eymen_Tam_Surum.html")
-path.write_text(html, encoding="utf-8")
-print(f"Dosya hazır: {path.name} ({path.stat().st_size:,} bayt)")
+</html>
+
+ 
