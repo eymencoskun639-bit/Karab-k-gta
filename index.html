@@ -1,78 +1,144 @@
+
 from pathlib import Path
 
-html = r'''<!doctype html>
+html = r'''<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GTA Karabük – Eymen 3D</title>
+<title>GTA Karabük: Eymen</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fc9e8;font-family:Arial,sans-serif;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87b9d8;font-family:Arial,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;top:10px;left:10px;color:white;background:#101820b8;padding:9px 12px;border-radius:10px;font-weight:bold;text-shadow:1px 1px 2px #000}
-#help{position:fixed;top:10px;right:10px;color:white;background:#101820b8;padding:8px 10px;border-radius:10px;font-size:12px;max-width:48%;text-align:right}
-#stick{position:fixed;left:22px;bottom:24px;width:122px;height:122px;border-radius:50%;background:#ffffff55;border:2px solid #fff9}
-#knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:#ffffffbb;border:2px solid #fff}
-#jump{position:fixed;right:24px;bottom:38px;width:76px;height:76px;border:0;border-radius:50%;background:#f5c542e8;font-weight:bold;font-size:15px}
-#status{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);color:white;background:#101820b8;padding:7px 12px;border-radius:9px;font-size:12px;white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #17202a}
+.panel{background:#101820b8;border:1px solid #ffffff38;border-radius:12px;padding:8px 11px;backdrop-filter:blur(4px)}
+#top{position:absolute;top:9px;left:9px;display:flex;gap:7px;flex-wrap:wrap;font-weight:bold;font-size:13px}
+#mission{position:absolute;top:65px;left:9px;max-width:230px;font-size:12px}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;max-width:44%;text-align:center}
+#controls{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:20px;bottom:22px;width:125px;height:125px;border-radius:50%;background:#15202b66;border:2px solid #ffffff88;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:38px;top:38px;width:45px;height:45px;border-radius:50%;background:#ffffffaa;border:2px solid white}
+.btn{position:absolute;right:18px;width:65px;height:65px;border-radius:50%;border:2px solid #ffffffbb;background:#15202bcc;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none}
+#act{bottom:26px}#jump{bottom:102px;right:91px}#run{bottom:102px}#switch{bottom:178px;right:18px}
+#shop{bottom:178px;right:91px}
+#help{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:#101820e8;color:white;padding:13px 18px;border-radius:12px;display:none;text-align:center;max-width:85%;z-index:5}
+#start{position:fixed;inset:0;background:linear-gradient(#102333d9,#102333ed);display:flex;align-items:center;justify-content:center;z-index:10;color:white;text-align:center;padding:22px}
+#start .box{max-width:440px}#start h1{font-size:28px;margin:0 0 8px}#start p{line-height:1.5;font-size:14px}#start button{border:0;border-radius:12px;background:#ffca28;color:#202020;padding:14px 24px;font-size:17px;font-weight:bold}
+@media(min-width:800px){#stick{width:145px;height:145px}#nub{left:47px;top:47px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="hud">GTA KARABÜK: EYMEN<br><small>YEŞİLKÖY • Serbest dolaşım</small></div>
-<div id="help">Sol kontrol: yürü<br>Sağ tuş: zıpla<br>Bilgisayar: WASD</div>
-<div id="stick"><div id="knob"></div></div>
-<button id="jump">ZIPLA</button>
-<div id="status">Köyü keşfet! Evlerin ve ağaçların arasında dolaş.</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<div id="hud">
+ <div id="top"><span class="panel">💵 <b id="money">500</b> TL</span><span class="panel">🚗 <b id="vehicle">Yaya</b></span><span class="panel">🕒 <b id="clock">08:00</b></span></div>
+ <div id="mission" class="panel">📍 Görev: Köyü keşfet. Sarı işaretli noktaya git!</div>
+ <div id="hint" class="panel">Joystick: hareket · ACT: bin/in · Zıpla: atla</div>
+</div>
+<div id="controls">
+ <div id="stick"><div id="nub"></div></div>
+ <button class="btn" id="act">BIN / İN</button>
+ <button class="btn" id="jump">ZIPLA</button>
+ <button class="btn" id="run">KOŞ</button>
+ <button class="btn" id="switch">ARAÇ</button>
+ <button class="btn" id="shop">MARKET</button>
+ <div id="help" class="panel">Telefon: sol joystick ile yürü · sağ tuşlarla oyna</div>
+</div>
+<div id="toast"></div>
+<div id="start"><div class="box"><h1>GTA KARABÜK: EYMEN</h1><p>Yeşilköy'ü keşfet, evlere gir, araç kullan, görev yap ve para kazan. Bu mobil 3D prototipte kontroller ekrana göre ayarlanmıştır.</p><button id="play">OYUNA BAŞLA</button><p style="font-size:11px;opacity:.8">İlk yüklemede internet bağlantısı gerekir (3D kütüphanesi yüklenir).</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
 (()=>{
-const root=document.getElementById('game');
-if(!window.THREE){document.getElementById('status').textContent='3D kütüphane yüklenemedi. İnternet bağlantısını kontrol et.';return;}
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91c9e8); scene.fog=new THREE.Fog(0x91c9e8,35,115);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff3ff,0x64734b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(-25,45,20); sun.castShadow=true; scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x648c48));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(12,180),mat(0x55575a));road.rotation.x=-Math.PI/2;road.position.set(0,.025,0);scene.add(road);
-for(let z=-85;z<90;z+=12){let line=new THREE.Mesh(new THREE.PlaneGeometry(.22,5),mat(0xe8e1b9));line.rotation.x=-Math.PI/2;line.position.set(0,.04,z);scene.add(line);}
-function box(w,h,d,color,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-function house(x,z,color){
- box(8,5,7,color,x,2.5,z);
- let roof=new THREE.Mesh(new THREE.ConeGeometry(6.3,3.2,4),mat(0x8b3e2e));roof.position.set(x,6.3,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
- box(1.3,2.5,.18,0x513321,x,1.25,z-3.58);
- for(let dx of [-2.5,2.5]){box(1.2,1.2,.16,0x9ed5ed,x+dx,3,z-3.6);}
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,player,vehicle=null,nearVehicle=null,inside=false,money=500,mission=0,day=8,run=false,jumpV=0;
+let objects=[],vehicles=[],houses=[],keys={},joy={x:0,y:0},toastTimer=0;
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const M={grass:mat(0x57934b),road:mat(0x55585b),line:mat(0xe9dfbd),wood:mat(0x9b6337),roof:mat(0x8b3e2c),wall:mat(0xe2cda5),white:mat(0xe8e5d9),blue:mat(0x286b9d),black:mat(0x20252b),skin:mat(0xd6a078),shirt:mat(0x2865a5),pants:mat(0x293448),wheel:mat(0x17191b),glass:new THREE.MeshStandardMaterial({color:0x8fc5d8,metalness:.1,roughness:.25}),yellow:mat(0xffd12f)};
+function box(w,h,d,material,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(r1,r2,h,material,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2300)}
+function makeTree(x,z){let g=new THREE.Group();cylinder(.18,.25,1.6,mat(0x69452b),0,.8,0,g);let crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),mat(0x347b3d));crown.position.y=2;g.add(crown);g.position.set(x,0,z);scene.add(g);objects.push(g)}
+function makeHouse(x,z,color=0xe3cda4){
+ let g=new THREE.Group();let wall=mat(color),roof=mat(0x934a36);
+ box(5,3.1,4,wall,0,1.55,0,g);let r=new THREE.Mesh(new THREE.ConeGeometry(3.65,2.2,4),roof);r.rotation.y=Math.PI/4;r.position.y=4.15;r.scale.z=.78;r.castShadow=true;g.add(r);
+ box(.95,1.9,.12,mat(0x65452e),0,.95,2.06,g);
+ for(let s of [-1,1]){box(.85,.85,.12,M.glass,s*1.55,1.9,2.07,g);box(.08,.95,.14,M.white,s*1.55,1.9,2.14,g)}
+ g.position.set(x,0,z);scene.add(g);houses.push({x,z,group:g,door:new THREE.Vector3(x,z+2.6)});return g
 }
-function tree(x,z,s=1){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.38*s,2.2*s,7),mat(0x68452b));trunk.position.set(x,1.1*s,z);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5*s,9,8),mat(0x326b35));crown.position.set(x,3*s,z);crown.castShadow=true;scene.add(crown);}
-for(let i=0;i<14;i++){let z=-75+i*11;house(-13-(i%2)*2,z,[0xd9b98b,0xd6d0b6,0xc98d72][i%3]);house(14+(i%2)*2,z,[0xe0c79b,0xb7c7a0,0xd6a078][i%3]);}
-for(let i=0;i<65;i++){let x=(Math.random()<.5?-1:1)*(23+Math.random()*55),z=Math.random()*190-95;tree(x,z,.65+Math.random()*.7);}
-for(let i=0;i<7;i++){let hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0x668b59));hill.scale.set(17+Math.random()*10,7+Math.random()*7,18+Math.random()*12);hill.position.set((i%2?1:-1)*75,0,(i-3)*34);scene.add(hill);}
-const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.55,1.45,12),mat(0x2878b8));body.position.y=1.45;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),mat(0xe0b18b));head.position.y=2.42;head.castShadow=true;player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.43,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x30251e));hair.position.y=2.57;player.add(hair);
-for(let x of [-.22,.22]){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.8,8),mat(0x252b36));leg.position.set(x,.42,0);player.add(leg);}
-player.position.set(0,0,15);scene.add(player);
-let car= new THREE.Group();let chassis=new THREE.Mesh(new THREE.BoxGeometry(2.2,.7,4),mat(0x1e6eaa));chassis.position.y=.75;car.add(chassis);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.8,1.8),mat(0x9bc9d8));cabin.position.set(0,1.45,-.2);car.add(cabin);for(let x of [-1,1])for(let z of [-1.25,1.25]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x202020));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.4,z);car.add(wheel);}car.position.set(5,0,8);scene.add(car);
-let driving=false,vy=0,onGround=true;const keys={};onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;
-let moveX=0,moveY=0;const stick=document.getElementById('stick'),knob=document.getElementById('knob');let active=false;
-function pointer(e){let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max;}moveX=dx/max;moveY=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`;}
-stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);pointer(e)});stick.addEventListener('pointermove',e=>{if(active)pointer(e)});function stop(){active=false;moveX=moveY=0;knob.style.transform=''}stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
-function jump(){if(onGround){vy=7.2;onGround=false;}}document.getElementById('jump').onclick=jump;
-let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
-let x=moveX+(keys.d?1:0)-(keys.a?1:0),z=moveY+(keys.s?1:0)-(keys.w?1:0);let len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}
-if(keys[' '])jump();
-if(driving){car.position.x+=x*dt*8;car.position.z+=z*dt*8;player.position.copy(car.position);player.position.y=0;}else{player.position.x+=x*dt*5;player.position.z+=z*dt*5;vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true;}if(len>.1)player.rotation.y=Math.atan2(x,z);}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-90,90);player.position.z=THREE.MathUtils.clamp(player.position.z,-90,90);
-let target=driving?car.position:player.position;camera.position.lerp(new THREE.Vector3(target.x,target.y+7,target.z+11),.09);camera.lookAt(target.x,target.y+1.3,target.z);
-renderer.render(scene,camera);}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function makeCar(x,z,color=0xc72d26,type='Araba'){
+ let g=new THREE.Group(),body=mat(color),dark=mat(0x22272d);
+ box(2.1,.65,4,body,0,.85,0,g);box(1.55,.75,2.05,M.glass,0,1.48,-.15,g);
+ for(let xw of [-1.08,1.08])for(let zw of [-1.35,1.35]){let w=cylinder(.42,.42,.25,M.wheel,xw,.42,zw,g);w.rotation.z=Math.PI/2}
+ box(1.7,.12,.12,M.white,0,.9,2.02,g);
+ g.position.set(x,0,z);scene.add(g);vehicles.push({group:g,type,speed:0});return g
+}
+function makeTractor(x,z){let g=new THREE.Group(),green=mat(0x327b38);box(1.9,.7,2.7,green,0,1,0,g);box(1.3,1.2,1.25,M.glass,0,1.85,-.3,g);for(let s of [-1,1]){for(let zz of [-.85,.9]){let w=cylinder(zz<0?.55:.36,zz<0?.55:.36,.35,M.wheel,s*1.02,zz<0?.58:.42,zz,g);w.rotation.z=Math.PI/2}}g.position.set(x,0,z);scene.add(g);vehicles.push({group:g,type:'Traktör',speed:0});}
+function makeBike(x,z){let g=new THREE.Group();let frame=mat(0xd62c24);for(let xx of [-.45,.45]){let w=new THREE.Mesh(new THREE.TorusGeometry(.38,.09,8,16),M.wheel);w.position.set(xx,.45,0);g.add(w)}box(.12,.12,1.0,frame,0,.8,0,g);box(.65,.25,.45,M.black,0,1.15,-.1,g);g.position.set(x,0,z);scene.add(g);vehicles.push({group:g,type:'Motor',speed:0})}
+function person(){
+ let g=new THREE.Group();let head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),M.skin);head.position.y=2.15;g.add(head);
+ box(.65,.9,.38,M.shirt,0,1.35,0,g);box(.24,.85,.25,M.pants,-.19,.48,0,g);box(.24,.85,.25,M.pants,.19,.48,0,g);
+ for(let s of [-1,1]){let arm=box(.2,.78,.22,M.skin,s*.43,1.38,0,g);arm.rotation.z=s*.12}
+ return g
+}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91c8e5);scene.fog=new THREE.Fog(0x91c8e5,45,180);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xd8edff,0x52633b,1.7));let sun=new THREE.DirectionalLight(0xfff0d5,2.1);sun.position.set(-35,60,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ let ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),M.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ // village roads
+ box(10,.06,180,M.road,0,.03,0);box(180,.06,8,M.road,0,.035,12);
+ for(let z=-80;z<85;z+=12)box(.18,.07,5,M.line,0,.07,z);
+ for(let x=-80;x<85;x+=12)box(5,.07,.18,M.line,x,.07,12);
+ for(let i=0;i<24;i++){let x=(i%6-3)*13-7,z=(Math.floor(i/6)-1.5)*22;makeHouse(x,z, [0xe4d1a7,0xd8c4ad,0xe8dfca,0xcdbb9d][i%4])}
+ for(let i=0;i<60;i++){let x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.abs(x)>9&&Math.abs(z)>8&&Math.abs(z-12)>6)makeTree(x,z)}
+ makeCar(4,5,0xc72d26);makeCar(-5,-10,0x2369a8);makeCar(8,25,0xd4a52b);makeCar(-8,38,0xeeeeee);makeBike(7,-25);makeTractor(-9,28);
+ player=person();player.position.set(0,0,3);scene.add(player);
+ // task marker
+ let marker=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.12,24),M.yellow);marker.position.set(16,.13,12);scene.add(marker);let beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3,8),new THREE.MeshBasicMaterial({color:0xffdf36,transparent:true,opacity:.55}));beam.position.set(16,1.6,12);scene.add(beam);
+ clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
+}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function nearestVehicle(){let best=null,d=5;vehicles.forEach(v=>{let p=v.group.position,dist=Math.hypot(p.x-player.position.x,p.z-player.position.z);if(dist<d){d=dist;best=v}});return best}
+function act(){
+ if(inside){inside=false;player.visible=true;player.position.copy(vehicle.group.position);player.position.x+=2.2;vehicle=null;toast('Araçtan indin.');return}
+ nearVehicle=nearestVehicle();if(nearVehicle){vehicle=nearVehicle;inside=true;player.visible=false;toast(nearVehicle.type+' kullanıyorsun!');return}
+ let h=houses.find(h=>Math.hypot(h.x-player.position.x,h.z+2.5-player.position.z)<4);
+ if(h){player.position.set(h.x,0,h.z+1);player.visible=false;inside='house';toast('Eve girdin! ACT tuşuyla dışarı çık.');return}
+ if(inside==='house'){inside=false;player.visible=true;player.position.set(0,0,3);toast('Evden çıktın.');}
+ else toast('Yakında binilecek araç veya girilecek ev yok.');
+}
+function market(){if(inside==='house'){toast('Evdesin. Dışarı çıkınca markete git.');return}if(money>=100){money-=100;$('money').textContent=money;toast('Marketten yiyecek aldın! -100 TL')}else toast('Yeterli paran yok!')}
+function update(dt){
+ day=(day+dt*.035)%24;let hh=Math.floor(day),mm=Math.floor((day-hh)*60);$('clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ let daylight=Math.max(.25,Math.sin((day-6)/12*Math.PI));scene.background.setHSL(.56,.48,.32+daylight*.25);scene.fog.color.copy(scene.background);
+ let target=vehicle?vehicle.group.position:player.position;
+ let forward=new THREE.Vector3(joy.x,0,joy.y);let moving=forward.length()>.08;
+ if(inside==='house'){target=player.position}
+ else if(vehicle){vehicle.speed+=(moving?-.0:0);let speed=run?13:8;vehicle.group.position.x+=joy.x*speed*dt;vehicle.group.position.z+=joy.y*speed*dt;if(moving){vehicle.group.rotation.y=Math.atan2(joy.x,joy.y);vehicle.speed=speed} else vehicle.speed*=.9;target=vehicle.group.position}
+ else if(moving){let speed=run?8:4.5;player.position.x+=joy.x*speed*dt;player.position.z+=joy.y*speed*dt;player.rotation.y=Math.atan2(joy.x,joy.y)}
+ if(jumpV!==0&&!vehicle&&inside!== 'house'){player.position.y+=jumpV*dt;jumpV-=13*dt;if(player.position.y<=0){player.position.y=0;jumpV=0}}
+ camera.position.lerp(new THREE.Vector3(target.x,7,target.z+10),Math.min(1,dt*5));camera.lookAt(target.x,1.1,target.z);
+ let d=Math.hypot(player.position.x-16,player.position.z-12);if(mission===0&&d<4){mission=1;money+=250;$('money').textContent=money;$('mission').textContent='✅ Görev tamamlandı! +250 TL. Şimdi köyü keşfet.';toast('Görev tamamlandı! +250 TL')}
+ $('vehicle').textContent=vehicle?vehicle.type:(inside==='house'?'Evde':'Yaya');
+}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}
+// joystick
+const stick=$('stick'),nub=$('nub');let active=false,center={x:0,y:0};
+function joyStart(e){active=true;let r=stick.getBoundingClientRect();center={x:r.left+r.width/2,y:r.top+r.height/2};joyMove(e)}
+function joyMove(e){if(!active)return;let p=e.touches?e.touches[0]:e;let dx=p.clientX-center.x,dy=p.clientY-center.y,len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/max;joy.y=dy/max}
+function joyEnd(){active=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joyStart(e)});stick.addEventListener('pointermove',joyMove);stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+$('act').onclick=()=>{if(inside==='house'){inside=false;player.visible=true;player.position.set(0,0,3);toast('Evden çıktın.')}else act()};
+$('jump').onclick=()=>{if(!vehicle&&inside!=='house'&&player.position.y===0)jumpV=7};
+$('run').onpointerdown=()=>run=true;$('run').onpointerup=()=>run=false;$('run').onpointerleave=()=>run=false;
+$('switch').onclick=()=>{if(vehicle){act()}else{nearVehicle=nearestVehicle();if(nearVehicle)act();else toast('Bir araca yaklaş!')}};
+$('shop').onclick=market;
+$('play').onclick=()=>{$('start').style.display='none';if(!scene){try{init()}catch(e){toast('Oyun yüklenemedi. İnternet bağlantını kontrol et.')}}};
 })();
-</script></body></html>'''
-path = Path("/mnt/data/GTA_Karabuk_Eymen_3D.html")
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/GTA_Karabuk_Eymen_Tam_Surum.html")
 path.write_text(html, encoding="utf-8")
-print(f"Dosya oluşturuldu: {path} ({path.stat().st_size} bayt)")
-
+print(f"Dosya hazır: {path.name} ({path.stat().st_size:,} bayt)")
